@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0a0b0e">
-<meta name="description" content="Make your own Chubbitz on Bash.tv, and win a prize for making a game.">
+<meta name="description" content="Make your own Chubbitz on Bash.tv, and play games made by the community.">
 <title>Make your chubbitz!</title>
 
 <meta property="og:site_name" content="The Chubbitz">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thechubbitz.com/bashtv/chubbolator">
 <meta property="og:title" content="Make your chubbitz!">
-<meta property="og:description" content="Make your own Chubbitz, and win a prize for making a game!">
+<meta property="og:description" content="Make your own Chubbitz, and play games made by the community!">
 <meta property="og:image" content="https://thechubbitz.com/media/bashtv/chubbitz-games-banner.jpg">
 <meta property="og:image:width" content="2048">
 <meta property="og:image:height" content="682">
 <meta property="og:image:alt" content="Chubbitz walking down a path toward a mountain">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Make your chubbitz!">
-<meta name="twitter:description" content="Make your own Chubbitz, and win a prize for making a game!">
+<meta name="twitter:description" content="Make your own Chubbitz, and play games made by the community!">
 <meta name="twitter:image" content="https://thechubbitz.com/media/bashtv/chubbitz-games-banner.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -171,173 +171,6 @@
     text-align:left;
   }
 
-  /* ---------- How to win a prize ---------- */
-  .prize{ margin-top:30px; }
-  .prize h2{
-    margin:0 0 8px;
-    font-family:'Fredoka', sans-serif;
-    font-weight:700;
-    font-size:clamp(19px, 5.4vw, 23px);
-    color:#fff;
-    text-align:center;
-    text-wrap:balance;
-  }
-  /* The gold is set here rather than on the path so the one colour covers
-     every stroke in the icon. */
-  .trophy{
-    width:1em;
-    height:1em;
-    margin-left:.3em;
-    vertical-align:-.08em;
-    color:#f0b429;
-  }
-  .prize-lead{
-    margin:0 0 16px;
-    text-align:center;
-    font-size:14.5px;
-    line-height:1.6;
-    color:var(--text-dim);
-  }
-  .prizes{
-    list-style:none;
-    margin:0 0 20px;
-    padding:0;
-    display:flex;
-    flex-direction:column;
-    /* room for the "or" to sit between the two cards */
-    gap:24px;
-  }
-  .prizes li{
-    position:relative;
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:12px 15px;
-    border-radius:var(--radius-md);
-    background:var(--card);
-    border:1px solid var(--line);
-  }
-  /* drawn rather than written, so screen readers hear two plain prizes and
-     the "pick one" line above tells them the rest */
-  .prizes li + li::before{
-    content:"or";
-    position:absolute;
-    top:-20px;
-    left:50%;
-    transform:translateX(-50%);
-    padding:1px 11px;
-    border-radius:999px;
-    background:var(--bg);
-    border:1px solid var(--line);
-    font-size:10.5px;
-    font-weight:800;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    color:var(--text-faint);
-  }
-  .prize-icon{
-    flex:none;
-    width:46px;
-    height:46px;
-    display:grid;
-    place-items:center;
-    border-radius:12px;
-    overflow:hidden;
-    background:rgba(79,142,247,.14);
-    border:1px solid rgba(79,142,247,.3);
-    color:var(--accent-2);
-  }
-  .prize-icon img{ width:100%; height:100%; object-fit:cover; display:block; }
-  /* the sticker is a cut-out on a transparent square - contain keeps its
-     edges, where cover would crop them off */
-  .prize-icon-fit img{ object-fit:contain; padding:2px; }
-  .prize-icon svg{ width:21px; height:21px; display:block; }
-  .prize-text{
-    flex:1;
-    min-width:0;
-    font-size:14.5px;
-    line-height:1.45;
-    font-weight:600;
-    color:var(--text);
-  }
-  /* the small print that has to travel with the sticker sheet */
-  .prize-note{
-    display:inline-block;
-    margin-left:3px;
-    padding:1px 7px;
-    border-radius:999px;
-    background:rgba(255,255,255,.06);
-    border:1px solid var(--line);
-    font-size:11.5px;
-    font-weight:700;
-    color:var(--text-faint);
-    white-space:nowrap;
-  }
-
-  .steps{
-    /* the numbers are drawn as badges below, so the list's own are off */
-    list-style:none;
-    margin:0;
-    padding:0;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-  }
-  .steps li{
-    display:flex;
-    align-items:flex-start;
-    gap:12px;
-    padding:13px 15px;
-    border-radius:var(--radius-md);
-    background:var(--card);
-    border:1px solid var(--line);
-  }
-  /* quiet fine print under the steps */
-  .fine-print{
-    margin:10px 4px 0;
-    font-size:12px;
-    line-height:1.5;
-    font-style:italic;
-    color:var(--text-faint);
-  }
-  .fine-print + .fine-print{ margin-top:4px; }
-  .step-num{
-    flex:none;
-    width:26px;
-    height:26px;
-    display:grid;
-    place-items:center;
-    border-radius:50%;
-    font-family:'Fredoka', sans-serif;
-    font-size:13px;
-    font-weight:700;
-    color:#0a0b0e;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-  }
-  .step-text{
-    flex:1;
-    min-width:0;
-    font-size:14.5px;
-    line-height:1.55;
-    color:var(--text-dim);
-  }
-  .inline-link{
-    color:var(--accent-2);
-    font-weight:700;
-    text-decoration:none;
-    border-bottom:1px solid rgba(142,201,255,.35);
-  }
-  .inline-link:hover{ border-bottom-color:var(--accent-2); }
-  /* the menu you tap through inside Bash */
-  .ui-path{
-    padding:1px 6px;
-    border-radius:6px;
-    background:rgba(79,142,247,.14);
-    border:1px solid rgba(79,142,247,.3);
-    color:var(--accent-2);
-    font-weight:700;
-  }
-
   /* ---------- The line above the rows ---------- */
   .rows-head{
     margin-top:36px;
@@ -359,6 +192,7 @@
     margin:0 auto;
     padding:0 18px 48px;
   }
+  .page-card{ padding-bottom:0; }
   .links{
     list-style:none;
     margin:26px 0 0;
@@ -431,7 +265,7 @@
   <h1>Make your chubbitz!</h1>
 </header>
 
-<div class="page">
+<div class="page page-card">
 
   <ul class="links">
     <li>
@@ -456,42 +290,6 @@
       </a>
     </li>
   </ul>
-
-  <section class="prize">
-    <h2>Want to win a prize?<svg class="trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5A1.5 1.5 0 0 0 3 7.5 4.5 4.5 0 0 0 7.5 12"/><path d="M17 6h2.5A1.5 1.5 0 0 1 21 7.5 4.5 4.5 0 0 1 16.5 12"/></svg></h2>
-    <p class="prize-lead"><em>The Chubbitz</em> is giving one of these to anyone who makes a game!</p>
-    <ul class="prizes">
-      <li>
-        <span class="prize-icon"><img src="/media/instagram.webp" width="46" height="46" loading="lazy" decoding="async" alt=""></span>
-        <span class="prize-text">A follow from <strong>The Chubbitz</strong> Instagram page!</span>
-      </li>
-      <li>
-        <span class="prize-icon prize-icon-fit"><img src="/media/bashtv/sticker-sheet.png" width="46" height="46" loading="lazy" decoding="async" alt=""></span>
-        <span class="prize-text">A free Chubbitz sticker sheet! <span class="prize-note">U.S. only</span></span>
-      </li>
-    </ul>
-    <p class="prize-lead">Here&rsquo;s how it works:</p>
-    <ol class="steps">
-      <li>
-        <span class="step-num">1</span>
-        <span class="step-text">Go to <a class="inline-link" data-track="games_click" data-track-label="prize_chubbolator"
-          href="https://bash.tv/chat/03grcu1q3bx3k59ebv9nv004m" target="_blank" rel="noopener noreferrer">The Chubbolator</a>
-          and click <span class="ui-path">Create &rsaquo; Make a Chubbitz Game!</span> and follow the steps.</span>
-      </li>
-      <li>
-        <span class="step-num">2</span>
-        <span class="step-text">Make sure the game is set to &ldquo;public&rdquo; so that I can check it out!</span>
-      </li>
-      <li>
-        <span class="step-num">3</span>
-        <span class="step-text">Fill out <a class="inline-link" data-track="games_click" data-track-label="prize_form"
-          href="https://docs.google.com/forms/d/e/1FAIpQLSfler9tC4MVz65x9Yb1JXdM2jEouNtiZU21TlGJe-w9_ygaiA/viewform?usp=header"
-          target="_blank" rel="noopener noreferrer">this form</a> with relevant information!</span>
-      </li>
-    </ol>
-    <p class="fine-print">The game must be newly created after Nov 14th.</p>
-    <p class="fine-print">Sticker sheet will be provided while supplies last. Limited to one per person.</p>
-  </section>
 
 </div>
 
