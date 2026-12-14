@@ -789,104 +789,6 @@
   footer a:hover, footer button:hover{ color:var(--text-dim); }
   .dot{ margin:0 8px; opacity:.5; }
 
-  /* Sponsor pop-up */
-  .modal{
-    width:min(93vw, 430px);   /* wider now that the two options sit side by side */
-    padding:0;                 /* padding lives on .modal-inner so backdrop clicks are detectable */
-    border:none;
-    background:transparent;
-    color:var(--text);
-    overflow:visible;
-  }
-  .modal::backdrop{
-    background:rgba(0,0,0,.68);
-    backdrop-filter:blur(3px);
-    -webkit-backdrop-filter:blur(3px);
-  }
-  .modal-inner{
-    position:relative;
-    background:var(--bg-soft);
-    border:1px solid var(--line);
-    border-radius:var(--radius-lg);
-    /* top padding clears the close button entirely (X is 30px tall at top:10px) */
-    padding:52px 20px 20px;
-    box-shadow:0 20px 50px rgba(0,0,0,.5);
-  }
-  .modal-close{
-    position:absolute;
-    top:10px; right:10px;
-    width:30px; height:30px;
-    display:grid;
-    place-items:center;
-    padding:0;
-    border-radius:50%;
-    background:var(--card);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    cursor:pointer;
-    transition:background .15s ease, color .15s ease;
-  }
-  .modal-close:hover{ background:var(--card-hover); color:var(--text); }
-  .modal-close svg{ width:14px; height:14px; }
-  /* the two options, side by side */
-  .modal-options{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:0;   /* the gutter comes from each column's own padding, so both stay symmetric */
-  }
-  .modal-block{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-  }
-  .modal-block:first-child{ padding-right:16px; }
-  .modal-block + .modal-block{
-    border-left:1px solid var(--line);
-    padding-left:16px;
-  }
-  .modal-icon{
-    width:54px;
-    height:54px;
-    display:grid;
-    place-items:center;
-    border-radius:50%;
-    margin-bottom:12px;
-    align-self:center;
-    background:rgba(79,142,247,.14);
-    border:1px solid rgba(79,142,247,.32);
-    color:var(--accent-2);
-    flex-shrink:0;
-  }
-  .modal-icon svg{ width:26px; height:26px; }
-  .modal-text{
-    margin:0 0 12px;
-    font-size:12.5px;
-    font-weight:600;
-    line-height:1.4;
-    /* the block is align-items:flex-start, which would otherwise shrink-wrap this
-       to its text width and leave text-align with nothing to center inside */
-    align-self:stretch;
-    text-align:center;
-    color:var(--text-dim);
-  }
-  .modal-btn{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    margin-top:auto;          /* keeps both buttons aligned even when the text runs longer */
-    padding:11px 14px;
-    border-radius:var(--radius-md);
-    font-size:16px;
-    font-weight:800;
-    text-decoration:none;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-    border:1px solid transparent;
-    color:#0a0b0e;
-    transition:filter .15s ease;
-  }
-  .modal-btn:hover{ filter:brightness(1.06); }
-
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; }
   }
@@ -1098,10 +1000,10 @@
       </div>
 
       <div class="cta-row">
-        <button type="button" class="cta cta-combo" id="sponsor-btn" data-track="sponsor_open">
+        <button type="button" class="cta cta-combo" id="sponsor-btn" data-track="support_click">
           <!-- Filled from /metrics.js - edit the numbers there, not here -->
           <span class="stat-rotator" id="stat-rotator" aria-hidden="true"></span>
-          <span class="cta-action" id="cta-label">Sponsor!</span>
+          <span class="cta-action" id="cta-label">Support!</span>
         </button>
       </div>
     </div>
@@ -1353,38 +1255,6 @@
   </div>
 </div>
 
-<dialog class="modal" id="sponsor-modal" aria-label="Sponsor The Chubbitz">
-  <div class="modal-inner">
-    <button type="button" class="modal-close" id="sponsor-modal-close" aria-label="Close">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-
-    <div class="modal-options">
-      <div class="modal-block">
-        <span class="modal-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21l8.8-8a5.2 5.2 0 0 0 0-7.4z"/>
-          </svg>
-        </span>
-        <p class="modal-text">For fans who want <br>special benefits</p>
-        <a class="modal-btn" href="/support" data-track="modal_cta" data-track-label="support">Support!</a>
-      </div>
-
-      <div class="modal-block">
-        <span class="modal-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="7" width="20" height="14" rx="2"/>
-            <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
-            <path d="M2 13h20"/>
-          </svg>
-        </span>
-        <p class="modal-text">For brands who <br>want to collaborate</p>
-        <a class="modal-btn" id="sponsor-contact" href="#" data-track="modal_cta" data-track-label="contact">Contact!</a>
-      </div>
-    </div>
-  </div>
-</dialog>
-
 <script>
   /* ===== AUTO-SCROLL SPEED =====
      How fast the page drifts down on load, in pixels per second.
@@ -1425,10 +1295,6 @@
     const emailSub = document.getElementById('email-sub');
     const emailTitle = document.getElementById('email-title');
     emailSub.textContent = address;
-
-    // Sponsor pop-up's Contact button opens a mail draft to the same address
-    document.getElementById('sponsor-contact').href =
-      'mailto:' + address + '?subject=' + encodeURIComponent('Sponsorship inquiry');
 
     function fallbackCopy(){
       const ta = document.createElement('textarea');
@@ -1486,15 +1352,8 @@
   });
   rail.appendChild(frag);
 
-  // Sponsor pop-up. <dialog>.showModal() gives Esc-to-close, focus trapping and the
-  // backdrop for free; we only add the click handlers.
-  (function(){
-    const modal = document.getElementById('sponsor-modal');
-    document.getElementById('sponsor-btn').addEventListener('click', () => modal.showModal());
-    document.getElementById('sponsor-modal-close').addEventListener('click', () => modal.close());
-    // clicking the backdrop (the dialog itself, outside .modal-inner) closes it
-    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-  })();
+  // The big button goes straight to /support (which forwards to supporters.thechubbitz.com).
+  document.getElementById('sponsor-btn').addEventListener('click', () => { location.href = '/support'; });
 
   // Slow, constant-speed drift down the page on load. Stops the instant the visitor
   // scrolls, taps, or presses a key — and when it reaches the bottom.
@@ -1602,55 +1461,6 @@
     });
   })();
 </script>
-<script>
-  /* A/B TEST: does the big button do better as Sponsor! or Support!?
-       A = Sponsor!  (the original)
-       B = Support!
-     Each visitor gets one version at random and keeps it on later visits.
-     Results go to Analytics as event names, so there is nothing to set up there:
-       ab_cta_seen_A / _B    the button was on screen
-       ab_cta_click_A / _B   the button was tapped
-     Preview a version with ?cta=A or ?cta=B (that also pins it for this browser).
-     To end the test: delete this script and set the label in the markup above.
-
-     This has to stay at the end of the body - in <head> it would run before the
-     button exists and quietly do nothing. */
-  (function (){
-    var KEY = "ab_cta_label";
-    var label = document.getElementById("cta-label");
-    var btn = document.getElementById("sponsor-btn");
-    if(!label || !btn) return;
-
-    var v = null;
-    var forced = /[?&]cta=([AB])\b/.exec(location.search);
-    try {
-      v = forced ? forced[1] : localStorage.getItem(KEY);
-      if(v !== "A" && v !== "B") v = Math.random() < 0.5 ? "A" : "B";
-      localStorage.setItem(KEY, v);
-    } catch (e) {
-      v = forced ? forced[1] : (Math.random() < 0.5 ? "A" : "B");
-    }
-
-    if(v === "B") label.textContent = "Support!";
-
-    /* analytics.js loads deferred, so gtag may not exist yet - keep looking for
-       a few seconds rather than waiting on an event that may already have fired */
-    function send(name){
-      var tries = 0;
-      (function attempt(){
-        if(window.gtag){ window.gtag("event", name); return; }
-        if(++tries < 30) setTimeout(attempt, 100);
-      })();
-    }
-
-    /* the button sits on the first screen, so every visitor sees it - no need
-       to wait for a scroll */
-    send("ab_cta_seen_" + v);
-
-    btn.addEventListener("click", function (){ send("ab_cta_click_" + v); });
-  })();
-</script>
-
 <script>
   /* The shop card holds both products and shows one at a time, with a dot
      each. It moves on every few seconds, waits while someone is reading it,

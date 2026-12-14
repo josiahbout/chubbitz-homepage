@@ -75,12 +75,11 @@ my $manifest_path = File::Spec->catfile($root, 'data', 'supporters.json');
 
 # Every page that shows the supporters. Each needs the two markers on it.
 #
-# join => 1 adds the "Add your name" bubble at the end of the row. The support
-# page leaves it off: the tier buttons right above it are already the way in,
-# and a bubble there would link to the page you are already reading.
+# join => 1 adds the "Add your name" bubble at the end of the row; join => 0
+# leaves it off. (support/index.html used to be listed here too; /support now
+# only forwards to supporters.thechubbitz.com, which reads data/supporters.json.)
 my @PAGES = (
     { path => 'index.html',         join => 1 },
-    { path => 'support/index.html', join => 0 },
 );
 
 sub say_now { print strftime('%Y-%m-%d %H:%M:%S', localtime) . "  $_[0]\n" }
