@@ -330,6 +330,7 @@
     padding:25px 18px 0;    /* padding (not margin) so the background starts at the seam */
   }
   .content > .section:first-child{ margin-top:0; }
+  .announce + .section{ margin-top:14px; }
   section[aria-labelledby="links-title"] + section{
     margin-top:9px;
   }
@@ -593,6 +594,54 @@
   }
   @keyframes live-pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
 
+  /* Announcement bar: the Live badge grown into a full-width strip, for a
+     one-off shout about something just released. */
+  .announce{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0 0 4px;
+    padding:11px 13px;
+    border-radius:var(--radius-md);
+    background:linear-gradient(135deg, rgba(229,62,62,.20), rgba(229,62,62,.07));
+    border:1px solid rgba(229,62,62,.45);
+    text-decoration:none;
+    color:var(--text);
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .announce:hover{ transform:translateY(-1px); border-color:rgba(229,62,62,.75); }
+  .announce-dot{
+    flex:none;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#ef4444;
+    box-shadow:0 0 7px rgba(239,68,68,.9);
+    animation:live-pulse 1.8s ease-in-out infinite;
+  }
+  .announce-text{
+    flex:1;
+    min-width:0;
+    font-size:13.5px;
+    font-weight:650;
+    line-height:1.35;
+    text-wrap:pretty;
+  }
+  .announce-text strong{ font-weight:800; }
+  .announce-cta{
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    gap:2px;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.02em;
+    color:#ff9b9b;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .announce-dot{ animation:none; }
+  }
+
   .new-badge{
     display:inline-block;
     margin-left:6px;
@@ -828,7 +877,8 @@
          keeping the video shorter than this */
       min-height:min(82vh, 860px);
       margin:0;
-      padding:32px 48px;
+      /* top padding clears the announcement strip pinned above it */
+      padding:98px 48px 32px;
       /* a soft wash of brand blue behind it all */
       background:
         radial-gradient(70% 60% at 68% 42%, rgba(79,142,247,.20), transparent 72%),
@@ -867,6 +917,22 @@
       padding:0;
     }
     .hero-copy{ gap:16px; }
+
+    /* The announcement strip runs across the top of the page here, over the
+       hero's gradient, instead of sitting in the column of links. */
+    .content{ position:static; }   /* so .announce anchors to .page */
+    .announce{
+      position:absolute;
+      top:22px;
+      left:48px;
+      right:48px;
+      z-index:4;
+      margin:0;
+      padding:13px 18px;
+      gap:11px;
+    }
+    .announce-text{ font-size:15px; }
+    .announce-cta{ font-size:13px; }
     .hero-title{
       font-size:clamp(44px, 4.6vw, 66px);
       line-height:1.05;
@@ -912,6 +978,7 @@
     }
     .section{ margin-top:46px; }
     .content > .section:first-child{ margin-top:10px; }
+    .announce + .section{ margin-top:10px; }
     section[aria-labelledby="links-title"] + section,
     .product + .links{ margin-top:14px; }
 
@@ -1010,6 +1077,17 @@
   </div>
 
   <div class="content">
+
+  <!-- One-off announcement strip. Delete the whole <a> when it is no longer
+       news; nothing else depends on it. -->
+  <a class="announce" data-track="link_click" data-track-label="the_door"
+     href="https://youtu.be/o7HPSNg_3e0" target="_blank" rel="noopener noreferrer">
+    <span class="announce-dot" aria-hidden="true"></span>
+    <span class="announce-text"><strong>The Door</strong> &ndash; Full video out now!</span>
+    <span class="announce-cta">Click here
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </span>
+  </a>
 
   <section class="section" aria-labelledby="links-title">
     <div class="section-head section-head-center"><span class="section-title" id="links-title">My Links</span></div>
