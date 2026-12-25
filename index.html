@@ -2,6 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- ===== FORWARDS TO /home2 =====
+     Visitors to thechubbitz.com are sent on to /home2. The rest of this page is
+     untouched: delete this <script> to bring it back as the homepage, or open
+     thechubbitz.com/?original to look at it without being forwarded.
+     Anything after ? or # is carried along, and the site the visitor came from
+     is remembered so Google Analytics still credits it (see analytics.js). -->
+<script>
+  if (!/[?&]original\b/.test(location.search)) {
+    try { sessionStorage.setItem('came-from', document.referrer); } catch (e) {}
+    location.replace('/home2/' + location.search + location.hash);
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b0d10">
 <meta name="description" content="The Chubbitz — helping brands get attention with funny stories! Watch, follow, and shop.">

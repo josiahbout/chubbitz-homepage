@@ -15,7 +15,16 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', MEASUREMENT_ID);
+
+  // The homepage forwards to /home2, which would make every visit look like it
+  // came from this site. The homepage leaves the real source here; use it once.
+  var config = {};
+  try {
+    var cameFrom = sessionStorage.getItem('came-from');
+    sessionStorage.removeItem('came-from');
+    if (cameFrom) config.page_referrer = cameFrom;
+  } catch (e) {}
+  gtag('config', MEASUREMENT_ID, config);
 
   var tag = document.createElement('script');
   tag.async = true;

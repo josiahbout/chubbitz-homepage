@@ -86,7 +86,9 @@ die "usage: $0 <linkme.html> [discord=<file>]\n" unless defined $html_path;
 my $root         = File::Spec->rel2abs(File::Spec->catdir(dirname(__FILE__), '..'));
 my $metrics_path = File::Spec->catfile($root, 'metrics.js');
 my $history_path = File::Spec->catfile($root, 'data', 'followers.json');
-my $home_path    = File::Spec->catfile($root, 'index.html');
+# Every page showing the Discord member count: the homepage, and the /home2 it
+# forwards to.
+my @HOME_PAGES   = ('index.html', 'home2/index.html');
 
 sub slurp {
     my ($path) = @_;
@@ -274,25 +276,27 @@ sub commify {
     return $n;
 }
 
-my $home        = slurp($home_path);
-my $new_home    = $home;
-my $home_reason = 'no discord count today';
+my %home;   # page => { old, new, reason }
 
-if (defined $platforms{discord}) {
-    my $members = commify($platforms{discord});
-    my $start   = '<!-- discord-members:start -->';
-    my $end     = '<!-- discord-members:end -->';
+for my $page (@HOME_PAGES) {
+    my $old    = slurp(File::Spec->catfile($root, $page));
+    my $new    = $old;
+    my $reason = 'no discord count today';
 
-    if ($home =~ /\Q$start\E/ && $home =~ /\Q$end\E/) {
-        my $crlf_home = $new_home =~ /\r\n/ ? 1 : 0;
-        $new_home =~ s/\r\n/\n/g;
-        $new_home =~ s/\Q$start\E.*?\Q$end\E/$start$members$end/s;
-        $new_home =~ s/\n/\r\n/g if $crlf_home;
-        $home_reason = '';
-    } else {
-        $home_reason = 'the discord-members markers are missing from index.html';
-        warn_note('discord_markers', "Couldn't find the discord-members markers in index.html, so the member count on the homepage was left alone.");
+    if (defined $platforms{discord}) {
+        my $members = commify($platforms{discord});
+        my $start   = '<!-- discord-members:start -->';
+        my $end     = '<!-- discord-members:end -->';
+
+        if ($old =~ /\Q$start\E.*?\Q$end\E/s) {
+            $new =~ s/\Q$start\E.*?\Q$end\E/$start$members$end/s;
+            $reason = '';
+        } else {
+            $reason = "the discord-members markers are missing from $page";
+            warn_note("discord_markers_$page", "Couldn't find the discord-members markers in $page, so the member count there was left alone.");
+        }
     }
+    $home{$page} = { old => $old, new => $new, reason => $reason };
 }
 
 # ---- 4. write the history ----------------------------------------------------
@@ -323,7 +327,10 @@ my $new_history = "[\n" . join(",\n", map { entry_json($_) } @history) . "\n]\n"
 my $old_history = -e $history_path ? slurp($history_path) : '';
 
 if ($new_js ne $js)     { spit($metrics_path, $new_js) }
-if ($new_home ne $home) { spit($home_path, $new_home) }
+for my $page (@HOME_PAGES) {
+    my $h = $home{$page};
+    spit(File::Spec->catfile($root, $page), $h->{new}) if $h->{new} ne $h->{old};
+}
 if ($new_history ne $old_history) {
     my $dir = dirname($history_path);
     mkdir $dir unless -d $dir;
@@ -347,9 +354,11 @@ if (%platforms) {
 }
 printf "metrics.js: %s
 ", $new_js ne $js ? "updated" : "unchanged";
-printf "index.html: %s%s
-", $new_home ne $home ? "updated" : "unchanged",
-    $home_reason ? " ($home_reason)" : '';
+for my $page (@HOME_PAGES) {
+    my $h = $home{$page};
+    printf "%s: %s%s\n", $page, $h->{new} ne $h->{old} ? "updated" : "unchanged",
+        $h->{reason} ? " ($h->{reason})" : '';
+}
 printf "data/followers.json: %s, %d day%s of history%s\n",
     $new_history ne $old_history ? "updated" : "unchanged",
     scalar(@history), @history == 1 ? '' : 's',

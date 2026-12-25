@@ -80,6 +80,7 @@ my $manifest_path = File::Spec->catfile($root, 'data', 'supporters.json');
 # only forwards to supporters.thechubbitz.com, which reads data/supporters.json.)
 my @PAGES = (
     { path => 'index.html',         join => 1 },
+    { path => 'home2/index.html',   join => 1 },
 );
 
 sub say_now { print strftime('%Y-%m-%d %H:%M:%S', localtime) . "  $_[0]\n" }
