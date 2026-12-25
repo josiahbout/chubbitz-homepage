@@ -44,13 +44,6 @@
     --accent:#4f8ef7;
     --accent-2:#8ec9ff;
     --off-white:#f4f2ec;
-    /* ===== HOW FAR UP EVERYTHING SITS ON THE VIDEO =====
-       This one value moves the gradient, title, metrics pill, subtitle, Sponsor
-       button, AND all the links/sections below, together as a group.
-         higher number (e.g. 80px) = everything slides UP, further onto the video
-         negative number (e.g. -20px) = everything slides DOWN
-       The video itself never moves, no matter what you set here. */
-    --overlay-lift:200px;
     --radius-lg:20px;
     --radius-md:16px;
     --radius-sm:12px;
@@ -80,18 +73,29 @@
   .hero{
     position:relative;
     margin:0 -18px;
+    padding:18px 16px 40px;   /* the bottom leaves room for the pill under the button */
+    background:radial-gradient(110% 60% at 50% 24%, rgba(124,77,255,.26), transparent 72%);
   }
+  /* Between phone and desktop the column is narrower than the screen, and the
+     glow would end in a hard line at its edges. The frame has its own glow. */
+  @media (min-width:461px) and (max-width:979px){
+    .hero{ background:none; }
+  }
+  /* The reel sits in its own rounded frame. The whole frame links to the full video. */
   .banner{
+    display:block;
     width:100%;
     background:#000;
-    /* deliberately not overflow:hidden — the video is exactly frame-sized and doesn't
-       spill, and clipping here would cut off the Sponsor button's glow at the edge */
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 46px rgba(124,77,255,.28);
   }
   .banner-frame{
     position:relative;
     width:100%;
     height:0;
-    padding-top:177.78%; /* 1920 / 1080 video aspect ratio, expressed as height-via-padding for reliable cross-browser sizing */
+    padding-top:56.25%; /* 1080 / 1920 video aspect ratio, expressed as height-via-padding for reliable cross-browser sizing */
     background:#000;
   }
   .banner-frame video{
@@ -100,24 +104,18 @@
     width:100%;
     height:100%;
     object-fit:cover;
-    object-position:center top;
     display:block;
     pointer-events:none;
   }
-  /* Shown on top of the black frame while the reel is still arriving, and
-     again if it runs out of buffer part-way through the loop. Without it a
-     slow connection just gets a black box and the page looks broken.
-     Deliberately given no z-index: it sits above the video by document
-     order, but still below .banner-fade (z-index 1), so the gradient at the
-     bottom of the banner keeps blending into the page instead of being
-     covered by a hard black edge. */
+  /* Shown over the reel's first frame while it is still arriving, and again
+     if it runs out of buffer part-way through the loop. */
   .banner-loading{
     position:absolute;
     inset:0;
     display:flex;
     align-items:center;
     justify-content:center;
-    background:#000;
+    background:rgba(10,11,14,.45);
     opacity:1;
     transition:opacity .45s ease;
     pointer-events:none;
@@ -135,44 +133,31 @@
     /* A still ring still reads as "something is coming" without the motion. */
     .banner-spinner{ animation:none; border-top-color:rgba(255,255,255,.45); }
   }
-  .banner-fade{
-    position:absolute;
-    left:0; right:0; bottom:var(--overlay-lift);
-    height:30%;
-    background:linear-gradient(to top, var(--bg) 10%, rgba(10,11,14,.7) 40%, transparent 100%);
-    pointer-events:none;
-    z-index:1;
-  }
   .hero-overlay{
-    position:absolute;
-    left:0; right:0; bottom:var(--overlay-lift);
-    /* above .content (z-index 3) so the metrics pill can hang below the button
-       without the opaque links panel clipping it */
-    z-index:4;
     display:flex;
+    flex-direction:column;
     align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    padding:0 14px 10px;
-    text-align:left;
+    gap:18px;
+    padding:20px 4px 0;
+    text-align:center;
   }
   .hero-copy{
     display:flex;
     flex-direction:column;
     gap:8px;
     min-width:0;
-    flex:1 1 auto;
   }
   .title-row{
     display:flex;
+    justify-content:center;
     align-items:baseline;
     flex-wrap:wrap;
     gap:4px;
   }
   .hero-title{
     margin:0;
-    /* scales with screen width: as big as the space next to the button allows */
-    font-size:clamp(22px, 6.4vw, 30px);
+    font-size:clamp(30px, 9.4vw, 42px);
+    line-height:1.1;
     font-family:'Fredoka', sans-serif;
     font-weight:700;   /* Fredoka tops out at 700 — 800 would get faux-bolded */
     letter-spacing:.01em;
@@ -182,17 +167,14 @@
   }
   .hero-subtitle{
     margin:0;
-    font-size:11.5px;
-    font-weight:600;
-    color:#a8aeba;
-    line-height:1.35;
-    text-shadow:0 1px 3px rgba(0,0,0,.6), 0 4px 14px rgba(0,0,0,.5);
+    max-width:340px;
+    font-size:15.5px;
+    font-weight:500;
+    color:#c3c8d2;
+    line-height:1.45;
+    text-wrap:balance;   /* even lines, no single word left on its own */
   }
-  /* On phones the tagline breaks after "attention" instead of wherever it lands */
-  @media (max-width:480px){
-    .hero-subtitle span{ display:block; }
-  }
-  /* Metrics pill, floating on the bottom edge of the Sponsor button (and bobbing with it) */
+  /* Metrics pill, floating on the bottom edge of the main button (and bobbing with it) */
   .stat-rotator{
     position:absolute;
     bottom:-25px;
@@ -230,7 +212,7 @@
   }
   .hero-overlay .cta{
     flex:0 0 auto;
-    padding:15px 26px;
+    padding:16px 30px;
     box-shadow:
       0 6px 20px rgba(0,0,0,.4),        /* depth */
       0 0 18px rgba(79,142,247,.55),    /* close glow */
@@ -320,15 +302,11 @@
   .section{
     margin-top:30px;
   }
-  /* Everything below the video: one opaque, full-bleed block that slides UP over the
-     video by --overlay-lift. Its top edge is exactly where .banner-fade's bottom edge
-     sits, so the gradient dissolves seamlessly into it with no strip of bare video. */
+  /* Everything below the hero */
   .content{
     position:relative;
-    z-index:3;              /* must beat .hero, which is positioned and would otherwise cover it */
-    background:var(--bg);
-    margin:calc(-1 * var(--overlay-lift)) -18px 0;
-    padding:25px 18px 0;    /* padding (not margin) so the background starts at the seam */
+    margin:0 -18px;
+    padding:8px 18px 0;
   }
   .content > .section:first-child{ margin-top:0; }
   .announce + .section{ margin-top:14px; }
@@ -845,23 +823,15 @@
   /* ============================================================
      DESKTOP LAYOUT  (980px and wider)
      ------------------------------------------------------------
-     The phone layout above is untouched: the title still sits over
-     the bottom of the video, and the links still run in one column.
-
-     On a wide screen the page opens as a banner - the video standing
-     at its own shape on the right, the name, tagline and Sponsor
+     On a wide screen the page opens as a banner - the widescreen reel
+     large on the right, with the name, tagline and "Watch full video!"
      button beside it on the left, and nothing else. The links, shop,
      sponsors and videos wait below the fold.
-
-     Stretching the vertical video across a 16:9 screen was the first
-     thing I tried; it crops so hard that you only see one corner of
-     the character, so it keeps its own proportions here instead.
      ============================================================ */
   @media (min-width: 980px){
     body{ align-items:flex-start; }
 
     .page{
-      --overlay-lift:0px;
       max-width:none;
       width:100%;
       padding:0 0 72px;
@@ -872,52 +842,39 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      gap:clamp(40px, 6vw, 84px);
-      /* 82vh, which still leaves a slice of
-         the links showing below the fold - see the note on .banner about
-         keeping the video shorter than this */
+      flex-direction:row-reverse;   /* words on the left, video on the right */
+      gap:clamp(36px, 4.5vw, 72px);
+      /* 82vh, which still leaves a slice of the links showing below the fold */
       min-height:min(82vh, 860px);
       margin:0;
       /* top padding clears the announcement strip pinned above it */
       padding:98px 48px 32px;
       /* a soft wash of brand blue behind it all */
       background:
-        radial-gradient(70% 60% at 68% 42%, rgba(79,142,247,.20), transparent 72%),
+        radial-gradient(70% 60% at 68% 46%, rgba(124,77,255,.24), transparent 72%),
         radial-gradient(50% 50% at 20% 70%, rgba(142,201,255,.08), transparent 70%);
     }
 
     .banner{
       flex:0 0 auto;
-      /* Sized by HEIGHT, not width. Sized by width it stayed the same size on a
-         short window - or a screen with Windows display scaling turned up, which
-         shrinks the page in CSS pixels - and grew taller than the banner, pushing
-         the links out of sight. Tied to the viewport's height it always leaves
-         room for them, at any zoom. */
-      height:min(62vh, 620px);
-      width:auto;
-      aspect-ratio:9 / 16;
-      max-width:28vw;
-      border-radius:26px;
-      overflow:hidden;
-      border:1px solid var(--line);
-      box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 60px rgba(79,142,247,.18);
+      /* As wide as the window allows, but never so tall that a short window
+         pushes the links out of sight (the 105vh part: 16/9 of ~59vh). */
+      width:min(56vw, 105vh, 940px);
+      border-radius:28px;
+      box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 80px rgba(124,77,255,.26);
     }
-    .banner-frame{ height:100%; padding-top:0; }
-    .banner-fade{ display:none; }        /* nothing is overlaid on it now */
 
     /* the title block becomes the left half of the banner */
     .hero-overlay{
-      position:static;
       flex:0 1 auto;
-      max-width:520px;
-      display:flex;
-      flex-direction:column;
+      max-width:460px;
       align-items:flex-start;
       text-align:left;
       gap:26px;
       padding:0;
     }
     .hero-copy{ gap:16px; }
+    .title-row{ justify-content:flex-start; }
 
     /* The announcement strip runs across the top of the page here, over the
        hero's gradient, instead of sitting in the column of links. */
@@ -935,21 +892,17 @@
     .announce-text{ font-size:15px; }
     .announce-cta{ font-size:13px; }
     .hero-title{
-      font-size:clamp(44px, 4.6vw, 66px);
+      font-size:clamp(36px, 3.9vw, 60px);
       line-height:1.05;
-      white-space:normal;
       text-shadow:none;
     }
     .hero-subtitle{
-      font-size:17px;
-      line-height:1.5;
-      color:var(--text-dim);
-      text-shadow:none;
+      max-width:400px;
+      font-size:19px;
     }
-    .hero-subtitle span{ display:inline; }
     .hero-overlay .cta-row{ margin-top:4px; }
-    .hero-overlay .cta{ padding:18px 42px; }
-    .hero-overlay .cta-action{ font-size:26px; }
+    .hero-overlay .cta{ padding:18px 34px; }
+    .hero-overlay .cta-action{ font-size:24px; }
     .stat-rotator{ bottom:-30px; padding:4px 13px; }
     .stat-item{ font-size:12.5px; }
 
@@ -1034,7 +987,6 @@
   }
 
   @media (min-width: 1500px){
-    .banner{ height:min(66vh, 700px); }
     .content{ max-width:660px; }
   }
 
@@ -1049,30 +1001,31 @@
 <div class="page">
 
   <div class="hero">
-    <div class="banner">
+    <a class="banner" data-track="video_click" data-track-label="hero_reel"
+       href="https://youtu.be/o7HPSNg_3e0" target="_blank" rel="noopener noreferrer" aria-label="Watch the full video on YouTube">
       <div class="banner-frame">
-        <video autoplay muted loop playsinline preload="auto" aria-label="The Chubbitz" tabindex="-1">
-          <source src="/media/chubbitz-reel-1.mp4" type="video/mp4">
+        <video autoplay muted loop playsinline preload="auto" poster="/media/the-door-reel-poster.jpg" aria-hidden="true" tabindex="-1">
+          <source src="/media/the-door-reel.mp4" type="video/mp4">
         </video>
         <div class="banner-loading" aria-hidden="true"><div class="banner-spinner"></div></div>
-        <div class="banner-fade" aria-hidden="true"></div>
       </div>
-    </div>
+    </a>
     <div class="hero-overlay">
       <div class="hero-copy">
         <div class="title-row">
           <h1 class="hero-title">@TheChubbitz</h1>
         </div>
 
-        <p class="hero-subtitle"><span>Helping brands get attention</span> <span>with funny stories!</span></p>
+        <p class="hero-subtitle">Watch The Chubbitz&rsquo; latest video on what they found in the door!</p>
       </div>
 
       <div class="cta-row">
-        <button type="button" class="cta cta-combo" id="sponsor-btn" data-track="support_click">
+        <a class="cta cta-combo" data-track="video_click" data-track-label="hero_button"
+           href="https://youtu.be/o7HPSNg_3e0" target="_blank" rel="noopener noreferrer">
           <!-- Filled from /metrics.js - edit the numbers there, not here -->
           <span class="stat-rotator" id="stat-rotator" aria-hidden="true"></span>
-          <span class="cta-action" id="cta-label">Support!</span>
-        </button>
+          <span class="cta-action">Watch full video!</span>
+        </a>
       </div>
     </div>
   </div>
@@ -1430,9 +1383,6 @@
     frag.appendChild(a);
   });
   rail.appendChild(frag);
-
-  // The big button goes straight to /support (which forwards to supporters.thechubbitz.com).
-  document.getElementById('sponsor-btn').addEventListener('click', () => { location.href = '/support'; });
 
   // Slow, constant-speed drift down the page on load. Stops the instant the visitor
   // scrolls, taps, or presses a key — and when it reaches the bottom.
