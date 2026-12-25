@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0d10">
 <meta name="robots" content="noindex">
 <meta name="description" content="The Chubbitz — helping brands get attention with funny stories! Watch, follow, and shop.">
-<title>The Chubbitz - desktop test</title>
+<title>The Chubbitz (@thechubbitz)</title>
 
 <!-- How the link previews when it's shared (Discord, iMessage, X, Facebook...).
      og:image must be an absolute URL - a relative one is silently ignored.
@@ -103,6 +103,37 @@
     object-position:center top;
     display:block;
     pointer-events:none;
+  }
+  /* Shown on top of the black frame while the reel is still arriving, and
+     again if it runs out of buffer part-way through the loop. Without it a
+     slow connection just gets a black box and the page looks broken.
+     Deliberately given no z-index: it sits above the video by document
+     order, but still below .banner-fade (z-index 1), so the gradient at the
+     bottom of the banner keeps blending into the page instead of being
+     covered by a hard black edge. */
+  .banner-loading{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#000;
+    opacity:1;
+    transition:opacity .45s ease;
+    pointer-events:none;
+  }
+  .banner-frame.is-playing .banner-loading{ opacity:0; }
+  .banner-spinner{
+    width:38px; height:38px;
+    border-radius:50%;
+    border:3px solid rgba(255,255,255,.14);
+    border-top-color:var(--accent);
+    animation:banner-spin 1s linear infinite;
+  }
+  @keyframes banner-spin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){
+    /* A still ring still reads as "something is coming" without the motion. */
+    .banner-spinner{ animation:none; border-top-color:rgba(255,255,255,.45); }
   }
   .banner-fade{
     position:absolute;
@@ -300,12 +331,96 @@
     padding:25px 18px 0;    /* padding (not margin) so the background starts at the seam */
   }
   .content > .section:first-child{ margin-top:0; }
+  .announce + .section{ margin-top:14px; }
   section[aria-labelledby="links-title"] + section{
     margin-top:9px;
   }
   .product + .links{
     margin-top:9px;
   }
+  /* The little green light next to the Discord member count. It is pure
+     decoration, so it stays out of the text for anyone listening to the page. */
+  .live-dot{
+    display:inline-block;
+    width:7px;
+    height:7px;
+    margin-right:6px;
+    vertical-align:1px;
+    border-radius:50%;
+    background:#3ba55d;              /* Discord's own online green */
+    box-shadow:0 0 0 2px rgba(59,165,93,.22);
+  }
+
+  /* ---------- The people chipping in ---------- */
+
+  /* A wrapping row of faces. It takes as many as there are, so the list can
+     grow without the layout needing a thought. */
+  .supporters{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+  }
+  .supporter{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 12px 6px 6px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:999px;
+    min-width:0;
+  }
+  .supporter-pic{
+    width:32px;
+    height:32px;
+    flex:none;
+    border-radius:50%;
+    object-fit:cover;
+    background:var(--bg-soft);
+  }
+  .supporter-name{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--text-dim);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:150px;
+  }
+
+  /* The way in, sitting at the end of the row where a face would be. */
+  .supporter-join{
+    padding:0;
+    border-style:dashed;
+    border-color:var(--line-hover);
+    background:transparent;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .supporter-join a{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 14px 6px 6px;
+    text-decoration:none;
+  }
+  .supporter-plus{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:32px;
+    height:32px;
+    flex:none;
+    border-radius:50%;
+    background:rgba(79,142,247,.14);
+    color:var(--accent-2);
+  }
+  .supporter-plus svg{ width:16px; height:16px; }
+  .supporter-join .supporter-name{ color:var(--accent-2); }
+  .supporter-join:hover{ border-color:var(--accent); background:rgba(79,142,247,.07); }
+
   .section-head{
     display:flex;
     align-items:baseline;
@@ -387,6 +502,34 @@
     flex-shrink:0;
     background:#1a1d23;
   }
+  /* four loops sharing one tile; only the current one shows */
+  .link-icon-loops{
+    display:grid;
+    padding:3px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  }
+  .link-icon-loops img{
+    grid-area:1/1;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block;
+    opacity:0;
+    transform:scale(.5);
+  }
+  .link-icon-loops img.on{
+    opacity:1;
+    transform:none;
+    animation:link-icon-bounce .52s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  @keyframes link-icon-bounce{
+    0%  { opacity:0; transform:scale(.4) translateY(7px); }
+    55% { opacity:1; transform:scale(1.14) translateY(-3px); }
+    100%{ opacity:1; transform:scale(1) translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .link-icon-loops img.on{ animation:none; }
+  }
   .link-icon-mail{
     display:flex;
     align-items:center;
@@ -452,6 +595,54 @@
   }
   @keyframes live-pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
 
+  /* Announcement bar: the Live badge grown into a full-width strip, for a
+     one-off shout about something just released. */
+  .announce{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0 0 4px;
+    padding:11px 13px;
+    border-radius:var(--radius-md);
+    background:linear-gradient(135deg, rgba(229,62,62,.20), rgba(229,62,62,.07));
+    border:1px solid rgba(229,62,62,.45);
+    text-decoration:none;
+    color:var(--text);
+    transition:transform .15s ease, border-color .15s ease;
+  }
+  .announce:hover{ transform:translateY(-1px); border-color:rgba(229,62,62,.75); }
+  .announce-dot{
+    flex:none;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#ef4444;
+    box-shadow:0 0 7px rgba(239,68,68,.9);
+    animation:live-pulse 1.8s ease-in-out infinite;
+  }
+  .announce-text{
+    flex:1;
+    min-width:0;
+    font-size:13.5px;
+    font-weight:650;
+    line-height:1.35;
+    text-wrap:pretty;
+  }
+  .announce-text strong{ font-weight:800; }
+  .announce-cta{
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    gap:2px;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.02em;
+    color:#ff9b9b;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .announce-dot{ animation:none; }
+  }
+
   .new-badge{
     display:inline-block;
     margin-left:6px;
@@ -473,6 +664,46 @@
   }
 
   /* Featured product */
+  /* The two products share one cell and cross-fade; the dots sit on top. */
+  .shop{ position:relative; display:grid; }
+  .shop .product{
+    grid-area:1 / 1;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .4s ease, visibility .4s, border-color .15s ease, transform .15s ease;
+  }
+  .shop .product.on{ opacity:1; visibility:visible; pointer-events:auto; }
+  /* bottom corner, over the picture - the Buy button has the top one */
+  .shop-dots{
+    position:absolute;
+    bottom:11px;
+    right:11px;
+    z-index:2;
+    display:flex;
+    gap:7px;
+    padding:6px 8px;
+    border-radius:999px;
+    background:rgba(10,11,14,.55);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+  .shop-dot{
+    width:7px;
+    height:7px;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:rgba(255,255,255,.4);
+    cursor:pointer;
+    transition:background .2s ease, transform .2s ease;
+  }
+  .shop-dot:hover{ background:rgba(255,255,255,.7); }
+  .shop-dot[aria-selected="true"]{ background:#fff; transform:scale(1.25); }
+  @media (prefers-reduced-motion: reduce){
+    .shop .product{ transition:none; }
+  }
+
   .product{
     display:block;
     text-decoration:none;
@@ -608,104 +839,6 @@
   footer a:hover, footer button:hover{ color:var(--text-dim); }
   .dot{ margin:0 8px; opacity:.5; }
 
-  /* Sponsor pop-up */
-  .modal{
-    width:min(93vw, 430px);   /* wider now that the two options sit side by side */
-    padding:0;                 /* padding lives on .modal-inner so backdrop clicks are detectable */
-    border:none;
-    background:transparent;
-    color:var(--text);
-    overflow:visible;
-  }
-  .modal::backdrop{
-    background:rgba(0,0,0,.68);
-    backdrop-filter:blur(3px);
-    -webkit-backdrop-filter:blur(3px);
-  }
-  .modal-inner{
-    position:relative;
-    background:var(--bg-soft);
-    border:1px solid var(--line);
-    border-radius:var(--radius-lg);
-    /* top padding clears the close button entirely (X is 30px tall at top:10px) */
-    padding:52px 20px 20px;
-    box-shadow:0 20px 50px rgba(0,0,0,.5);
-  }
-  .modal-close{
-    position:absolute;
-    top:10px; right:10px;
-    width:30px; height:30px;
-    display:grid;
-    place-items:center;
-    padding:0;
-    border-radius:50%;
-    background:var(--card);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    cursor:pointer;
-    transition:background .15s ease, color .15s ease;
-  }
-  .modal-close:hover{ background:var(--card-hover); color:var(--text); }
-  .modal-close svg{ width:14px; height:14px; }
-  /* the two options, side by side */
-  .modal-options{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:0;   /* the gutter comes from each column's own padding, so both stay symmetric */
-  }
-  .modal-block{
-    display:flex;
-    flex-direction:column;
-    align-items:flex-start;
-  }
-  .modal-block:first-child{ padding-right:16px; }
-  .modal-block + .modal-block{
-    border-left:1px solid var(--line);
-    padding-left:16px;
-  }
-  .modal-icon{
-    width:54px;
-    height:54px;
-    display:grid;
-    place-items:center;
-    border-radius:50%;
-    margin-bottom:12px;
-    align-self:center;
-    background:rgba(79,142,247,.14);
-    border:1px solid rgba(79,142,247,.32);
-    color:var(--accent-2);
-    flex-shrink:0;
-  }
-  .modal-icon svg{ width:26px; height:26px; }
-  .modal-text{
-    margin:0 0 12px;
-    font-size:12.5px;
-    font-weight:600;
-    line-height:1.4;
-    /* the block is align-items:flex-start, which would otherwise shrink-wrap this
-       to its text width and leave text-align with nothing to center inside */
-    align-self:stretch;
-    text-align:center;
-    color:var(--text-dim);
-  }
-  .modal-btn{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:100%;
-    margin-top:auto;          /* keeps both buttons aligned even when the text runs longer */
-    padding:11px 14px;
-    border-radius:var(--radius-md);
-    font-size:16px;
-    font-weight:800;
-    text-decoration:none;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-    border:1px solid transparent;
-    color:#0a0b0e;
-    transition:filter .15s ease;
-  }
-  .modal-btn:hover{ filter:brightness(1.06); }
-
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; }
   }
@@ -740,9 +873,13 @@
       align-items:center;
       justify-content:center;
       gap:clamp(40px, 6vw, 84px);
-      min-height:min(92vh, 900px);
+      /* 82vh, which still leaves a slice of
+         the links showing below the fold - see the note on .banner about
+         keeping the video shorter than this */
+      min-height:min(82vh, 860px);
       margin:0;
-      padding:40px 48px;
+      /* top padding clears the announcement strip pinned above it */
+      padding:98px 48px 32px;
       /* a soft wash of brand blue behind it all */
       background:
         radial-gradient(70% 60% at 68% 42%, rgba(79,142,247,.20), transparent 72%),
@@ -751,13 +888,21 @@
 
     .banner{
       flex:0 0 auto;
-      width:min(320px, 25vw);
+      /* Sized by HEIGHT, not width. Sized by width it stayed the same size on a
+         short window - or a screen with Windows display scaling turned up, which
+         shrinks the page in CSS pixels - and grew taller than the banner, pushing
+         the links out of sight. Tied to the viewport's height it always leaves
+         room for them, at any zoom. */
+      height:min(62vh, 620px);
+      width:auto;
+      aspect-ratio:9 / 16;
+      max-width:28vw;
       border-radius:26px;
       overflow:hidden;
       border:1px solid var(--line);
       box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 60px rgba(79,142,247,.18);
     }
-    .banner-frame{ height:auto; }        /* keeps the video's own 9:16 shape */
+    .banner-frame{ height:100%; padding-top:0; }
     .banner-fade{ display:none; }        /* nothing is overlaid on it now */
 
     /* the title block becomes the left half of the banner */
@@ -773,6 +918,22 @@
       padding:0;
     }
     .hero-copy{ gap:16px; }
+
+    /* The announcement strip runs across the top of the page here, over the
+       hero's gradient, instead of sitting in the column of links. */
+    .content{ position:static; }   /* so .announce anchors to .page */
+    .announce{
+      position:absolute;
+      top:22px;
+      left:48px;
+      right:48px;
+      z-index:4;
+      margin:0;
+      padding:13px 18px;
+      gap:11px;
+    }
+    .announce-text{ font-size:15px; }
+    .announce-cta{ font-size:13px; }
     .hero-title{
       font-size:clamp(44px, 4.6vw, 66px);
       line-height:1.05;
@@ -818,6 +979,7 @@
     }
     .section{ margin-top:46px; }
     .content > .section:first-child{ margin-top:10px; }
+    .announce + .section{ margin-top:10px; }
     section[aria-labelledby="links-title"] + section,
     .product + .links{ margin-top:14px; }
 
@@ -829,22 +991,50 @@
     .links{ gap:11px; }
     .link-title{ font-size:15.5px; }
 
-    /* the shop card puts its picture beside the text instead of below */
+    /* the shop card puts its picture on the left, text and Buy to the right */
     .product{
       display:grid;
-      grid-template-columns:1fr 210px;
+      grid-template-columns:294px 1fr;
       align-items:center;
-      gap:20px;
-      padding:18px 20px;
+      gap:24px;
+      padding:20px 22px;
     }
-    .product img{ margin:0; border-radius:var(--radius-md); }
-    .product-body{ padding:0; }
+    /* a Buy button you can't miss */
+    .product-cta{
+      font-size:22px;
+      padding:14px 30px;
+    }
+    /* out of the picture's corner, into the card's own */
+    .shop-dots{
+      bottom:18px;
+      right:20px;
+      background:none;
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+      padding:0;
+      gap:8px;
+    }
+    .shop-dot{ width:8px; height:8px; background:rgba(255,255,255,.28); }
+    .product img{
+      grid-column:1;
+      grid-row:1;
+      margin:0;
+      border-radius:var(--radius-md);
+    }
+    .product-body{
+      grid-column:2;
+      grid-row:1;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:14px;
+      padding:0;
+    }
 
     footer{ margin-top:48px; }
   }
 
   @media (min-width: 1500px){
-    .banner{ width:360px; }
+    .banner{ height:min(66vh, 700px); }
     .content{ max-width:660px; }
   }
 
@@ -862,8 +1052,9 @@
     <div class="banner">
       <div class="banner-frame">
         <video autoplay muted loop playsinline preload="auto" aria-label="The Chubbitz" tabindex="-1">
-          <source src="/media/skyman_waving.mp4" type="video/mp4">
+          <source src="/media/chubbitz-reel-1.mp4" type="video/mp4">
         </video>
+        <div class="banner-loading" aria-hidden="true"><div class="banner-spinner"></div></div>
         <div class="banner-fade" aria-hidden="true"></div>
       </div>
     </div>
@@ -877,16 +1068,27 @@
       </div>
 
       <div class="cta-row">
-        <button type="button" class="cta cta-combo" id="sponsor-btn" data-track="sponsor_open">
+        <button type="button" class="cta cta-combo" id="sponsor-btn" data-track="support_click">
           <!-- Filled from /metrics.js - edit the numbers there, not here -->
           <span class="stat-rotator" id="stat-rotator" aria-hidden="true"></span>
-          <span class="cta-action" id="cta-label">Sponsor!</span>
+          <span class="cta-action" id="cta-label">Support!</span>
         </button>
       </div>
     </div>
   </div>
 
   <div class="content">
+
+  <!-- One-off announcement strip. Delete the whole <a> when it is no longer
+       news; nothing else depends on it. -->
+  <a class="announce" data-track="link_click" data-track-label="the_door"
+     href="https://youtu.be/o7HPSNg_3e0" target="_blank" rel="noopener noreferrer">
+    <span class="announce-dot" aria-hidden="true"></span>
+    <span class="announce-text"><strong>The Door</strong> &ndash; Full video out now!</span>
+    <span class="announce-cta">Click here
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </span>
+  </a>
 
   <section class="section" aria-labelledby="links-title">
     <div class="section-head section-head-center"><span class="section-title" id="links-title">My Links</span></div>
@@ -895,14 +1097,36 @@
     </div>
     <ul class="links">
       <li>
-        <a class="link-card" data-track="link_click" data-track-label="chubbash" href="/chubbash">
-          <img class="link-icon" loading="lazy" src="/media/chubbash_thumbnail.png" alt="">
+        <a class="link-card" data-track="link_click" data-track-label="discord" href="/discord" target="_blank" rel="noopener noreferrer">
+          <img class="link-icon" loading="lazy" src="/media/discord-join.jpg" alt="">
           <span class="link-text">
-            <span class="link-title">Join the <span class="nowrap">No-code Game Jam! <span class="live-badge">Live</span></span></span>
+            <span class="link-title">Join the Discord community!</span>
+            <span class="link-sub"><span class="live-dot" aria-hidden="true"></span><!-- discord-members:start -->1,679<!-- discord-members:end --> members</span>
           </span>
           <svg class="link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
         </a>
       </li>
+      <!-- HIDDEN FOR NOW: the "Create or play a Chubbitz game!" card. To bring it
+           back, delete the opening and closing comment marks around it. It is
+           commented out (not just hidden) so its icon loops don't download.
+           The loops script further down skips itself when the card is missing.
+      <li>
+        <a class="link-card" data-track="link_click" data-track-label="chubbitz_games" href="/bashtv/chubbitz-games">
+          the same four Bash loops that the games page uses, taking turns
+          <span class="link-icon link-icon-loops" aria-hidden="true">
+            <img src="/media/bashtv/create/page-loop.webp" width="112" height="112" decoding="async" alt="">
+            <img data-src="/media/bashtv/create/game-loop.webp" width="112" height="112" decoding="async" alt="">
+            <img data-src="/media/bashtv/create/tool-loop.webp" width="112" height="112" decoding="async" alt="">
+            <img data-src="/media/bashtv/create/toy-loop.webp" width="112" height="112" decoding="async" alt="">
+          </span>
+          <span class="link-text">
+            <span class="link-title">Create or play a <span class="nowrap">Chubbitz game! <span class="new-badge">New!</span></span></span>
+            <span class="link-sub">Free and in your browser</span>
+          </span>
+          <svg class="link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+        </a>
+      </li>
+      -->
       <li>
         <a class="link-card link-card-yt" id="yt-subscribe"
            data-track="social_click" data-track-label="youtube"
@@ -910,16 +1134,6 @@
           <img class="link-icon" loading="lazy" src="/media/youtube-card.svg" alt="">
           <span class="link-text">
             <span class="link-title">Subscribe on Youtube!</span>
-          </span>
-          <svg class="link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
-      </li>
-      <li>
-        <a class="link-card" data-track="link_click" data-track-label="discord" href="/discord" target="_blank" rel="noopener noreferrer">
-          <img class="link-icon" loading="lazy" src="/media/discord-join.jpg" alt="">
-          <span class="link-text">
-            <span class="link-title">Join the Discord community!</span>
-            <span class="link-sub">It's free and fun!</span>
           </span>
           <svg class="link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
         </a>
@@ -939,24 +1153,42 @@
     </ul>
   </section>
 
+  <!-- Two things for sale, one card. They take turns, and the dots say so. -->
   <section class="section" aria-label="Shop">
-    <a class="product" data-track="shop_click" data-track-label="sticker_sheet" href="https://buy.stripe.com/bJe3cv4VO5cseN7aqkbQY03" target="_blank" rel="noopener noreferrer">
-      <span class="product-body">
-        <span>
-          <span class="product-title">Sticker sheet</span>
-          <div class="product-sub">$10 &middot; U.S. shipping only</div>
+    <div class="shop" id="shop">
+      <a class="product on" data-track="shop_click" data-track-label="sticker_sheet" href="https://buy.stripe.com/bJe3cv4VO5cseN7aqkbQY03" target="_blank" rel="noopener noreferrer">
+        <span class="product-body">
+          <span>
+            <span class="product-title">Sticker sheet</span>
+            <div class="product-sub">$10 &middot; U.S. shipping only</div>
+          </span>
+          <span class="product-cta">Buy</span>
         </span>
-        <span class="product-cta">Buy</span>
-      </span>
-      <img loading="lazy" src="/media/sticker-sheet.webp" alt="Chubbitz sticker sheet">
-    </a>
+        <img loading="lazy" src="/media/sticker-sheet.webp" alt="Chubbitz sticker sheet">
+      </a>
+      <a class="product" data-track="shop_click" data-track-label="wallpaper_01" href="/shop/wallpaper-01">
+        <span class="product-body">
+          <span>
+            <span class="product-title">Digital Wallpaper</span>
+            <div class="product-sub">4k ultrawide</div>
+          </span>
+          <span class="product-cta">Buy</span>
+        </span>
+        <img loading="lazy" src="/media/shop/wallpaper-01-card.jpg" alt="The Chubbitz wallpaper on an ultrawide monitor">
+      </a>
+      <div class="shop-dots" id="shop-dots" role="tablist" aria-label="Choose a product"></div>
+    </div>
+  </section>
+
+  <!-- Sits under the shop rather than in My Links. -->
+  <section class="section" aria-label="Character creator">
     <ul class="links">
       <li>
-        <a class="link-card" data-track="link_click" data-track-label="chubbolator" href="/chubbolator">
+        <a class="link-card" data-track="link_click" data-track-label="chubbolator" href="/bashtv/chubbolator">
           <img class="link-icon" loading="lazy" src="/media/chubbolator-icon.webp" alt="">
           <span class="link-text">
-            <span class="link-title">Play The Chubbolator!</span>
-            <span class="link-sub">Free character creator game</span>
+            <span class="link-title">Make your own character</span>
+            <span class="link-sub">Free character creator</span>
           </span>
           <svg class="link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
         </a>
@@ -964,8 +1196,71 @@
     </ul>
   </section>
 
+  <!-- supporters:start -->
+  <!-- Written by scripts/sync-supporters.pl. Edits between the markers are overwritten. -->
+  <section class="section supporters-section" aria-labelledby="supporters-title">
+    <div class="section-head"><span class="section-title" id="supporters-title">My Supporters &ndash; 9</span></div>
+    <ul class="supporters">
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/1240154829829963859.png" alt="">
+        <span class="supporter-name">bludragonyt</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/1542639900334096467.png" alt="">
+        <span class="supporter-name">bndbout</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/1220418917881741415.png" alt="">
+        <span class="supporter-name">davetheredpanda_85004</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/571310188121030667.png" alt="">
+        <span class="supporter-name">doordashguy</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/1455504586553950335.png" alt="">
+        <span class="supporter-name">grimfatal</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/759496303628779591.png" alt="">
+        <span class="supporter-name">joneila</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/1084890567223300138.png" alt="">
+        <span class="supporter-name">karlislee</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/1467226741276803277.png" alt="">
+        <span class="supporter-name">larsinnit</span>
+      </li>
+      <li class="supporter">
+        <img class="supporter-pic" loading="lazy" decoding="async" width="64" height="64"
+             src="/media/supporters/399340387061334028.png" alt="">
+        <span class="supporter-name">ocelmo</span>
+      </li>
+      <li class="supporter supporter-join">
+        <a href="/support" data-track="link_click" data-track-label="supporters_join">
+          <span class="supporter-plus" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span class="supporter-name">Add your name</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- supporters:end -->
+
   <section class="section" aria-labelledby="sponsors-title">
-    <div class="section-head"><span class="section-title" id="sponsors-title">My Sponsors</span></div>
+    <div class="section-head"><span class="section-title" id="sponsors-title">My Brand Sponsors &ndash; 5</span></div>
     <ul class="links">
       <li>
         <a class="link-card" data-track="sponsor_click" data-track-label="bashtv" href="/bashtv">
@@ -1039,38 +1334,6 @@
   </div>
 </div>
 
-<dialog class="modal" id="sponsor-modal" aria-label="Sponsor The Chubbitz">
-  <div class="modal-inner">
-    <button type="button" class="modal-close" id="sponsor-modal-close" aria-label="Close">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-
-    <div class="modal-options">
-      <div class="modal-block">
-        <span class="modal-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.8 5.6a5.2 5.2 0 0 0-7.4 0L12 7l-1.4-1.4a5.2 5.2 0 1 0-7.4 7.4L12 21l8.8-8a5.2 5.2 0 0 0 0-7.4z"/>
-          </svg>
-        </span>
-        <p class="modal-text">For fans who want <br>special benefits</p>
-        <a class="modal-btn" href="/support" data-track="modal_cta" data-track-label="support">Support!</a>
-      </div>
-
-      <div class="modal-block">
-        <span class="modal-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="7" width="20" height="14" rx="2"/>
-            <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
-            <path d="M2 13h20"/>
-          </svg>
-        </span>
-        <p class="modal-text">For brands who <br>want to collaborate</p>
-        <a class="modal-btn" id="sponsor-contact" href="#" data-track="modal_cta" data-track-label="contact">Contact!</a>
-      </div>
-    </div>
-  </div>
-</dialog>
-
 <script>
   /* ===== AUTO-SCROLL SPEED =====
      How fast the page drifts down on load, in pixels per second.
@@ -1111,10 +1374,6 @@
     const emailSub = document.getElementById('email-sub');
     const emailTitle = document.getElementById('email-title');
     emailSub.textContent = address;
-
-    // Sponsor pop-up's Contact button opens a mail draft to the same address
-    document.getElementById('sponsor-contact').href =
-      'mailto:' + address + '?subject=' + encodeURIComponent('Sponsorship inquiry');
 
     function fallbackCopy(){
       const ta = document.createElement('textarea');
@@ -1172,15 +1431,8 @@
   });
   rail.appendChild(frag);
 
-  // Sponsor pop-up. <dialog>.showModal() gives Esc-to-close, focus trapping and the
-  // backdrop for free; we only add the click handlers.
-  (function(){
-    const modal = document.getElementById('sponsor-modal');
-    document.getElementById('sponsor-btn').addEventListener('click', () => modal.showModal());
-    document.getElementById('sponsor-modal-close').addEventListener('click', () => modal.close());
-    // clicking the backdrop (the dialog itself, outside .modal-inner) closes it
-    modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-  })();
+  // The big button goes straight to /support (which forwards to supporters.thechubbitz.com).
+  document.getElementById('sponsor-btn').addEventListener('click', () => { location.href = '/support'; });
 
   // Slow, constant-speed drift down the page on load. Stops the instant the visitor
   // scrolls, taps, or presses a key — and when it reaches the bottom.
@@ -1289,52 +1541,136 @@
   })();
 </script>
 <script>
-  /* A/B TEST: does the big button do better as Sponsor! or Support!?
-       A = Sponsor!  (the original)
-       B = Support!
-     Each visitor gets one version at random and keeps it on later visits.
-     Results go to Analytics as event names, so there is nothing to set up there:
-       ab_cta_seen_A / _B    the button was on screen
-       ab_cta_click_A / _B   the button was tapped
-     Preview a version with ?cta=A or ?cta=B (that also pins it for this browser).
-     To end the test: delete this script and set the label in the markup above.
-
-     This has to stay at the end of the body - in <head> it would run before the
-     button exists and quietly do nothing. */
+  /* The shop card holds both products and shows one at a time, with a dot
+     each. It moves on every few seconds, waits while someone is reading it,
+     and stops for good once they pick a dot themselves. */
   (function (){
-    var KEY = "ab_cta_label";
-    var label = document.getElementById("cta-label");
-    var btn = document.getElementById("sponsor-btn");
-    if(!label || !btn) return;
+    var EVERY = 3000;
 
-    var v = null;
-    var forced = /[?&]cta=([AB])\b/.exec(location.search);
-    try {
-      v = forced ? forced[1] : localStorage.getItem(KEY);
-      if(v !== "A" && v !== "B") v = Math.random() < 0.5 ? "A" : "B";
-      localStorage.setItem(KEY, v);
-    } catch (e) {
-      v = forced ? forced[1] : (Math.random() < 0.5 ? "A" : "B");
+    var shop = document.getElementById("shop");
+    var dots = document.getElementById("shop-dots");
+    if(!shop || !dots) return;
+    var cards = [].slice.call(shop.querySelectorAll(".product"));
+    if(cards.length < 2) return;
+
+    var at = 0, timer = null, held = false, chosen = false;
+
+    cards.forEach(function (card, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "shop-dot";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+      var title = card.querySelector(".product-title");
+      b.setAttribute("aria-label", title ? title.textContent : "Product " + (i + 1));
+      b.addEventListener("click", function (){ chosen = true; stop(); show(i); });
+      dots.appendChild(b);
+    });
+
+    function show(n){
+      at = n;
+      cards.forEach(function (c, i){ c.classList.toggle("on", i === n); });
+      [].forEach.call(dots.children, function (d, i){
+        d.setAttribute("aria-selected", i === n ? "true" : "false");
+      });
     }
+    function tick(){ if(!held) show((at + 1) % cards.length); }
+    function start(){ if(!timer && !chosen) timer = setInterval(tick, EVERY); }
+    function stop(){ clearInterval(timer); timer = null; }
 
-    if(v === "B") label.textContent = "Support!";
+    /* don't swap the card out from under someone's finger or cursor */
+    shop.addEventListener("pointerenter", function (){ held = true; });
+    shop.addEventListener("pointerleave", function (){ held = false; });
+    shop.addEventListener("focusin", function (){ held = true; });
+    shop.addEventListener("focusout", function (){ held = false; });
+    /* and don't run it while the tab is in the background */
+    document.addEventListener("visibilitychange", function (){
+      if(document.hidden) stop(); else start();
+    });
 
-    /* analytics.js loads deferred, so gtag may not exist yet - keep looking for
-       a few seconds rather than waiting on an event that may already have fired */
-    function send(name){
-      var tries = 0;
-      (function attempt(){
-        if(window.gtag){ window.gtag("event", name); return; }
-        if(++tries < 30) setTimeout(attempt, 100);
-      })();
-    }
-
-    /* the button sits on the first screen, so every visitor sees it - no need
-       to wait for a scroll */
-    send("ab_cta_seen_" + v);
-
-    btn.addEventListener("click", function (){ send("ab_cta_click_" + v); });
+    start();
   })();
 </script>
+<script>
+  /* The games card's icon cycles through the four Bash loops. They're animated
+     WebPs and weigh over a megabyte together, so only the first comes down with
+     the page and the rest follow one at a time; the rotation skips any that
+     haven't arrived rather than flashing an empty tile. */
+  (function (){
+    var box = document.querySelector(".link-icon-loops");
+    if(!box) return;
+    var set = [].slice.call(box.querySelectorAll("img"));
+    if(set.length < 2) return;
+    set[0].classList.add("on");
+
+    function loadNext(i){
+      if(i >= set.length) return;
+      var src = set[i].getAttribute("data-src");
+      if(!src) return loadNext(i + 1);
+      set[i].addEventListener("load", function (){ loadNext(i + 1); }, { once:true });
+      set[i].addEventListener("error", function (){ loadNext(i + 1); }, { once:true });
+      set[i].src = src;
+    }
+    if(document.readyState === "complete") loadNext(1);
+    else window.addEventListener("load", function (){ loadNext(1); });
+
+    var at = 0;
+    setInterval(function (){
+      var next = at;
+      for(var step = 1; step <= set.length; step++){
+        var cand = (at + step) % set.length;
+        if(set[cand].complete && set[cand].naturalWidth){ next = cand; break; }
+      }
+      if(next === at) return;
+      set[at].classList.remove("on");
+      set[next].classList.add("on");
+      at = next;
+    }, 2400);
+  })();
+
+  /* ---- the banner reel's loading state ------------------------------------
+     The reel is a few megabytes, so on a slow connection the browser can sit
+     on a black frame for seconds, or run dry part-way through the loop. The
+     video element reports both: "playing" means frames are actually moving,
+     "waiting" and "stalled" mean it has run out of buffer. If it fails
+     outright we drop the spinner rather than leave it turning forever.
+
+     Re-showing is held back by a moment because some browsers fire a brief
+     "waiting" when the loop wraps around, which would otherwise flash the
+     spinner on every pass. */
+  (function (){
+    var frame = document.querySelector(".banner-frame");
+    var video = frame && frame.querySelector("video");
+    if(!video) return;
+
+    var pending = null;
+
+    function show(){
+      if(pending) return;
+      pending = setTimeout(function (){
+        pending = null;
+        frame.classList.remove("is-playing");
+      }, 400);
+    }
+
+    function hide(){
+      if(pending){ clearTimeout(pending); pending = null; }
+      frame.classList.add("is-playing");
+    }
+
+    video.addEventListener("playing", hide);
+    video.addEventListener("waiting", show);
+    video.addEventListener("stalled", show);
+    video.addEventListener("error", hide);
+
+    // A failed <source> reports on itself, not on the <video>.
+    var source = video.querySelector("source");
+    if(source) source.addEventListener("error", hide);
+
+    // Autoplay may have started before this script ran.
+    if(!video.paused && video.readyState >= 3 && video.currentTime > 0) hide();
+  })();
+</script>
+
 </body>
 </html>
