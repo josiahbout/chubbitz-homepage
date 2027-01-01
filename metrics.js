@@ -16,7 +16,7 @@
 (function () {
 
   var METRICS = [
-    { value: "300.9K", label: "followers" },
+    { value: "301.7K", label: "followers" },
     { value: "Millions", label: "of views" },
     { value: "5",     label: "sponsors"  }
   ];
